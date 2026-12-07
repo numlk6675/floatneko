@@ -21,7 +21,7 @@
 
 16 秒英文静音演示。
 
-https://github.com/user-attachments/assets/f7692538-4d71-410b-ac59-3f4a27add7fa
+https://github.com/user-attachments/assets/f34ae7cc-6021-4c53-b94d-c0988046fa52
 
 ## 界面预览
 
