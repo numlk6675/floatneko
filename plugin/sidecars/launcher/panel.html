@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FloatNeko</title>
+  <script src="/preload.js"></script>
+  <script src="/panel.js" defer></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --fn-canvas: light-dark(#eef2f7, #11131c);
+      --fn-card: light-dark(#ffffff, #181c29);
+      --fn-recessed: light-dark(#e5ebf4, #202536);
+      --fn-text: light-dark(#171c28, #f0f2fa);
+      --fn-muted: light-dark(#525d73, #98a0b8);
+      --fn-line: light-dark(rgba(23, 28, 40, 0.10), rgba(220, 226, 255, 0.10));
+      --fn-accent: light-dark(#6d4de0, #8b72f8);
+      --fn-green: light-dark(#059669, #34d399);
+      --fn-amber: light-dark(#c26d0a, #fbbf24);
+      --fn-danger: light-dark(#dc2626, #f87171);
+      --fn-on-accent: light-dark(#fff, #151123);
+      --fn-shadow: 0 2px 7px light-dark(#171c2809, #0003);
+      --fn-mono: "Cascadia Mono", ui-monospace, Consolas, monospace;
+    }
+    :root[data-theme="dark"] { color-scheme: dark; }
+    :root[data-theme="light"] { color-scheme: light; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: var(--fn-canvas) !important;
+      color: var(--fn-text) !important;
+      font: 12.5px/1.5 "Segoe UI Variable", "Segoe UI", "PingFang SC", system-ui, sans-serif !important;
+    }
+    h1, h2, h3, p, dl, dd { margin: 0; }
+    h1 { font-size: 17px; letter-spacing: -.02em; }
+    h2 { font-size: 14px; line-height: 1.3; }
+    h3 { font-size: 13px; }
+    button, input, select, textarea { color: inherit; font: inherit; }
+    button {
+      min-height: 29px; padding: 4px 9px; cursor: pointer; border: 1px solid var(--fn-line);
+      border-radius: 7px; background: var(--fn-card); font-weight: 600; white-space: nowrap;
+    }
+    button:hover:not(:disabled) { border-color: var(--fn-accent); }
+    button:disabled { opacity: .54; cursor: default; }
+    :focus-visible { outline: 2px solid var(--fn-accent); outline-offset: 2px; }
+    .primary { background: var(--fn-accent); color: var(--fn-on-accent); border-color: transparent; }
+    .primary:hover:not(:disabled) { filter: brightness(light-dark(.93, 1.12)); }
+    .danger { color: var(--fn-danger); }
+    .small { min-height: 26px; padding: 3px 7px; font-size: 11.5px; }
+    input:not([type="checkbox"]), select, textarea {
+      width: 100%; min-width: 0; padding: 5px 8px; border: 1px solid var(--fn-line);
+      border-radius: 7px; background: var(--fn-canvas);
+    }
+    input::placeholder, textarea::placeholder { opacity: 1; color: var(--fn-muted); }
+    input[type="checkbox"] { accent-color: var(--fn-accent); margin: 0; }
+    textarea { resize: vertical; min-height: 65px; }
+    .mono { font-family: var(--fn-mono); }
+    .muted { color: var(--fn-muted); }
+    .truncate { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .spread { justify-content: space-between; }
+    .actions { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .stack { display: grid; gap: 9px; }
+    .frame { max-width: 620px; margin: 0 auto; padding-inline: 10px; }
+    .masthead {
+      position: sticky; z-index: 2; top: 0; background: var(--fn-card);
+      border-bottom: 1px solid var(--fn-line); box-shadow: var(--fn-shadow);
+    }
+    .masthead .frame { display: grid; gap: 7px; padding-block: 8px 7px; }
+    .logo { width: 28px; height: 28px; border-radius: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px;
+      border: 1px solid var(--fn-line); border-radius: 999px; background: var(--fn-recessed);
+      white-space: nowrap; font-size: 11px;
+    }
+    .status::before, .unread-dot { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+    .status[data-running="true"] { color: var(--fn-green); }
+    .status[data-running="false"] { color: var(--fn-amber); }
+    .control-strip { flex-wrap: wrap; gap: 6px; }
+    .control-strip .actions { margin-inline-start: auto; }
+    .endpoint { display: block; max-width: min(100%, 155px); min-height: 24px; font-weight: 500; }
+    .segments {
+      display: flex; gap: 2px; padding: 2px; background: var(--fn-recessed);
+      border: 1px solid var(--fn-line); border-radius: 9px;
+    }
+    .segments button { border-color: transparent; background: transparent; color: var(--fn-muted); }
+    .segments button[aria-pressed="true"], .segments button[aria-selected="true"] {
+      background: var(--fn-card); color: var(--fn-accent); box-shadow: var(--fn-shadow);
+    }
+    .languages { margin-inline-start: auto; border-radius: 999px; }
+    .languages button { min-height: 23px; padding: 1px 6px; border-radius: 999px; font-size: 11px; }
+    .tabs button {
+      flex: 1 1 0; display: flex; gap: 4px; align-items: center; justify-content: center;
+      min-height: 29px; padding: 2px 3px;
+    }
+    .count { padding: 0 5px; color: var(--fn-accent); background: var(--fn-recessed); }
+    main.frame { padding-block: 10px 28px; }
+    .card {
+      min-width: 0; padding: 10px; border: 1px solid var(--fn-line); border-radius: 11px;
+      background: var(--fn-card); box-shadow: var(--fn-shadow);
+    }
+    .offline {
+      max-width: 390px; margin: clamp(24px, 9vh, 80px) auto 0; padding: 21px;
+      text-align: center; justify-items: center; gap: 13px;
+    }
+    .offline img { width: 48px; height: 48px; border-radius: 13px; }
+    .offline .switch-row { margin-top: 4px; align-self: stretch; justify-self: stretch; }
+    .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .metric { padding: 7px 9px; }
+    .metric:last-child { grid-column: 1 / -1; }
+    dt { color: var(--fn-muted); font-size: 11px; }
+    dd { font-weight: 650; }
+    .connection-modes button { flex: 1 1 0; }
+    .lan-warning {
+      flex-wrap: wrap; border-color: color-mix(in srgb, var(--fn-amber) 45%, transparent);
+      background: color-mix(in srgb, var(--fn-amber) 9%, var(--fn-card));
+    }
+    .lan-warning p { flex: 1 1 155px; }
+    .qr-layout { display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; gap: 10px; }
+    .qr-layout:has(.qr-slot[hidden]) { grid-template-columns: 1fr; }
+    .qr-slot {
+      display: grid; place-items: center; width: 124px; height: 124px; padding: 4px;
+      background: #fff; border-radius: 8px; border: 1px solid var(--fn-line);
+    }
+    .qr-slot img { width: 100%; height: 100%; }
+    .url-box {
+      user-select: all; padding: 5px 7px; background: var(--fn-recessed); border-radius: 6px;
+      font-size: 11px; overflow-wrap: anywhere; line-height: 1.35;
+    }
+    .section-head { padding: 1px 2px; }
+    .chat-card { gap: 7px; }
+    .selectors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+    .field { display: grid; gap: 4px; min-width: 0; }
+    .label { color: var(--fn-muted); font-size: 11.5px; font-weight: 600; }
+    .field .row > input, .rename input, #todo-input { flex: 1; }
+    .chat-card .actions { border-top: 1px solid var(--fn-line); padding-top: 6px; }
+    .empty { padding: 9px; background: var(--fn-recessed); border-radius: 7px; color: var(--fn-muted); text-align: center; }
+    .list { display: grid; gap: 0; list-style: none; padding: 0; margin: 0; }
+    .list > li { padding-block: 6px; border-top: 1px solid var(--fn-line); }
+    .list > li:last-child { padding-bottom: 0; }
+    .list .empty { padding: 9px; border: 0; }
+    .todo-text { overflow-wrap: anywhere; cursor: pointer; }
+    .done .todo-text { text-decoration: line-through; color: var(--fn-muted); }
+    .icon-button { width: 26px; flex: none; padding: 0; font-size: 16px; }
+    .event { display: grid; gap: 4px; }
+    .event p { overflow-wrap: anywhere; }
+    .unread-dot { color: var(--fn-accent); }
+    .event time, .event-status { font-size: 11px; white-space: nowrap; }
+    .avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: var(--fn-recessed); flex: none; }
+    .persona-info { flex: 1; overflow-wrap: anywhere; }
+    .switch-row { min-height: 29px; border-top: 1px solid var(--fn-line); padding-top: 5px; cursor: pointer; }
+    .switch {
+      appearance: none; position: relative; flex: none; width: 31px; height: 17px; background: var(--fn-muted);
+      border: 0; border-radius: 99px; cursor: pointer;
+    }
+    .switch::after {
+      content: ""; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px;
+      background: #fff; border-radius: 50%; transition: transform 120ms ease;
+    }
+    .switch:checked { background: var(--fn-accent); }
+    .switch:checked::after { transform: translateX(14px); }
+    .switch:disabled { opacity: .55; cursor: default; }
+    #toast {
+      position: fixed; z-index: 3; bottom: 12px; left: 50%; width: max-content; max-width: calc(100% - 24px);
+      padding: 7px 13px; border-radius: 999px; background: var(--fn-card); border: 1px solid currentColor;
+      box-shadow: var(--fn-shadow); pointer-events: none; text-align: center; overflow-wrap: anywhere;
+      color: var(--fn-accent); opacity: 0; transform: translate(-50%, 8px);
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+    #toast.visible { opacity: 1; transform: translate(-50%, 0); }
+    #toast[data-tone="success"] { color: var(--fn-green); }
+    #toast[data-tone="error"] { color: var(--fn-danger); }
+    @media (max-width: 390px) {
+      .phone-label { display: none; }
+      .masthead .row { gap: 5px; }
+      .control-strip .actions { gap: 3px; }
+    }
+    @media (max-width: 330px) {
+      .qr-layout { grid-template-columns: 1fr; }
+      .selectors { grid-template-columns: 1fr 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #toast, .switch::after { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame">
+      <div class="row">
+        <img class="logo" src="/logo.png" alt="">
+        <h1>FloatNeko</h1>
+        <span class="pill status" id="gateway-status" data-i18n="checking" role="status"></span>
+        <div class="segments languages" role="group" data-i18n-aria="language">
+          <button type="button" data-lang="auto" data-i18n="languageAuto" data-i18n-aria="languageAuto"></button>
+          <button type="button" data-lang="zh" data-i18n="languageZh" data-i18n-aria="languageChinese"></button>
+          <button type="button" data-lang="en" data-i18n="languageEn" data-i18n-aria="languageEnglish"></button>
+        </div>
+      </div>
+      <div class="row control-strip">
+        <button class="pill mono endpoint truncate" id="endpoint" type="button" data-i18n-title="copyEndpoint" disabled></button>
+        <span class="pill" id="phone-pill"><span id="header-phone-count">0</span><span class="phone-label" data-i18n="phones"></span></span>
+        <div class="actions">
+          <button class="primary small" id="start" type="button" data-i18n="start" data-mutation hidden></button>
+          <button class="small" id="restart" type="button" data-i18n="restart" data-mutation hidden></button>
+          <button class="small" id="stop" type="button" data-i18n="stop" data-mutation hidden></button>
+          <button class="small" id="refresh" type="button" data-i18n="refresh" hidden></button>
+        </div>
+      </div>
+      <nav class="segments tabs" id="tabs" role="tablist" data-i18n-aria="tabsLabel" hidden>
+        <button type="button" role="tab" id="select-pair" aria-controls="tab-pair" data-tab="pair" data-i18n="pair"></button>
+        <button type="button" role="tab" id="select-chats" aria-controls="tab-chats" data-tab="chats" data-i18n="chats"></button>
+        <button type="button" role="tab" id="select-workbench" aria-controls="tab-workbench" data-tab="workbench">
+          <span data-i18n="workbench"></span><span class="pill count" id="unread-count" hidden></span>
+        </button>
+        <button type="button" role="tab" id="select-settings" aria-controls="tab-settings" data-tab="settings" data-i18n="settings"></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="frame">
+    <section class="card offline stack" id="offline" hidden>
+      <img src="/logo.png" alt="">
+      <h2 data-i18n="offlineTitle"></h2>
+      <p class="muted" data-i18n="offlineHelp"></p>
+      <button class="primary" id="start-hero" type="button" data-i18n="startGateway" data-mutation></button>
+      <label class="row spread switch-row" data-windows hidden>
+        <span data-i18n="autostartLabel"></span>
+        <input class="switch" type="checkbox" role="switch" data-autostart data-mutation>
+      </label>
+    </section>
+
+    <section class="stack" id="tab-pair" role="tabpanel" aria-labelledby="select-pair" hidden>
+      <dl class="metrics">
+        <div class="card metric"><dt data-i18n="tailscaleLabel"></dt><dd id="metric-tailscale"></dd></div>
+        <div class="card metric"><dt data-i18n="lanLabel"></dt><dd id="metric-lan"></dd></div>
+        <div class="card metric"><dt data-i18n="clientsLabel"></dt><dd id="metric-clients"></dd></div>
+        <div class="card metric"><dt data-i18n="cliLabel"></dt><dd id="metric-cli"></dd></div>
+        <div class="card metric"><dt data-i18n="apkLabel"></dt><dd id="metric-apk"></dd></div>
+      </dl>
+      <div class="segments connection-modes" role="group" data-i18n-aria="connectionMode">
+        <button type="button" data-conn-mode="tailscale" data-i18n="tailscaleMode" aria-pressed="true"></button>
+        <button type="button" data-conn-mode="lan" data-i18n="lanMode" aria-pressed="false"></button>
+      </div>
+      <div class="card row lan-warning" id="lan-warning" hidden>
+        <p class="muted" data-i18n="lanPrompt"></p>
+        <button class="primary small" id="enable-lan" type="button" data-i18n="enableLan" data-mutation></button>
+      </div>
+      <article class="card stack">
+        <h2 data-i18n="pairHeading"></h2>
+        <div class="qr-layout">
+          <div class="qr-slot" id="pair-qr-slot"><img id="pair-qr" data-i18n-alt="pairQr" hidden></div>
+          <div class="stack">
+            <p class="muted" data-i18n="pairHelp"></p>
+            <div class="mono url-box" id="pair-url"></div>
+            <div class="actions">
+              <button class="primary small" id="copy-pair" type="button" data-i18n="copyPair"></button>
+              <button class="small" id="copy-token" type="button" data-i18n="copyToken"></button>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="card stack">
+        <h2 data-i18n="apkHeading"></h2>
+        <div class="qr-layout">
+          <div class="qr-slot" id="apk-qr-slot"><img id="apk-qr" data-i18n-alt="apkQr" hidden></div>
+          <div class="stack">
+            <p class="muted" id="apk-help" data-i18n="apkHelp"></p>
+            <div class="mono url-box" id="apk-url"></div>
+            <div class="actions">
+              <button class="primary small" id="copy-apk" type="button" data-i18n="copyApk"></button>
+              <button class="small" id="open-desktop" type="button" data-i18n="openDesktop"></button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="stack" id="tab-chats" role="tabpanel" aria-labelledby="select-chats" hidden>
+      <div class="row spread section-head">
+        <h2 data-i18n="chatsHeading"></h2>
+        <button class="primary small" id="new-chat" type="button" data-i18n="newChat" data-mutation></button>
+      </div>
+      <div class="stack" id="chat-list"></div>
+    </section>
+
+    <section class="stack" id="tab-workbench" role="tabpanel" aria-labelledby="select-workbench" hidden>
+      <article class="card stack">
+        <h2 data-i18n="todoHeading"></h2>
+        <form class="row" id="todo-form" novalidate>
+          <input id="todo-input" type="text" data-i18n-placeholder="todoPlaceholder" data-i18n-aria="todoHeading" maxlength="500" required>
+          <button class="primary small" type="submit" data-i18n="add" data-mutation></button>
+        </form>
+        <ul class="list" id="todo-list"></ul>
+      </article>
+      <article class="card stack">
+        <h2 data-i18n="eventsHeading"></h2>
+        <div class="actions">
+          <button class="primary small" type="button" data-event-op="test" data-i18n="testAlert" data-mutation></button>
+          <button class="small" id="read-all" type="button" data-event-op="read-all" data-i18n="markRead" data-mutation></button>
+          <button class="small danger" id="clear-events" type="button" data-event-op="clear" data-i18n="clear" data-mutation></button>
+        </div>
+        <ul class="list" id="event-list"></ul>
+      </article>
+    </section>
+
+    <section class="stack" id="tab-settings" role="tabpanel" aria-labelledby="select-settings" hidden>
+      <article class="card stack">
+        <h2 data-i18n="personaHeading"></h2>
+        <div class="row">
+          <img class="avatar" id="persona-avatar-preview" src="/avatar" alt="">
+          <div class="persona-info">
+            <h3 id="persona-title"></h3>
+            <p class="muted" id="persona-description"></p>
+          </div>
+          <button class="small" id="toggle-persona" type="button" data-mutation></button>
+        </div>
+        <form class="stack" id="persona-form">
+          <label class="field">
+            <span class="label" data-i18n="personaName"></span>
+            <input id="persona-name" name="botName" data-i18n-placeholder="namePlaceholder" maxlength="60">
+          </label>
+          <div class="field">
+            <label class="label" for="persona-avatar" data-i18n="personaAvatar"></label>
+            <div class="row">
+              <input class="mono" id="persona-avatar" name="avatarPath" data-i18n-placeholder="avatarPlaceholder">
+              <button class="small" type="button" data-picker="pick-image" data-target="persona-avatar" data-i18n="pickImage" data-windows></button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="label" for="persona-stickers" data-i18n="personaStickers"></label>
+            <div class="row">
+              <input class="mono" id="persona-stickers" name="stickersDir" data-i18n-placeholder="stickersPlaceholder">
+              <button class="small" type="button" data-picker="pick-folder" data-target="persona-stickers" data-i18n="pickFolder" data-windows></button>
+            </div>
+          </div>
+          <label class="field">
+            <span class="label" data-i18n="personaPrompt"></span>
+            <textarea id="persona-prompt" name="systemPrompt" maxlength="8000" data-i18n-placeholder="promptPlaceholder"></textarea>
+          </label>
+          <div class="actions">
+            <button class="primary small" type="submit" data-i18n="savePersona" data-mutation></button>
+            <button class="small" id="copy-extension" type="button" data-i18n="copyExtension"></button>
+            <button class="small danger" id="clear-persona" type="button" data-i18n="clearPersona" data-mutation hidden></button>
+          </div>
+          <div class="mono url-box" id="persona-api"></div>
+        </form>
+      </article>
+      <article class="card stack">
+        <h2 data-i18n="settingsHeading"></h2>
+        <form class="stack" id="gateway-form">
+          <div class="field">
+            <label class="label" for="gateway-cwd" data-i18n="workspace"></label>
+            <div class="row">
+              <input class="mono" id="gateway-cwd" name="defaultCwd" data-i18n-placeholder="workspacePlaceholder" maxlength="1024">
+              <button class="small" type="button" data-picker="pick-folder" data-target="gateway-cwd" data-i18n="pickFolder" data-windows></button>
+            </div>
+          </div>
+          <label class="field">
+            <span class="label" data-i18n="botName"></span>
+            <input id="gateway-name" name="botName" data-i18n-placeholder="namePlaceholder" maxlength="60">
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="proxy"></span>
+            <input class="mono" id="gateway-proxy" name="proxyUrl" data-i18n-placeholder="proxyPlaceholder">
+          </label>
+          <label class="row spread switch-row" data-windows hidden>
+            <span data-i18n="windowsAutostart"></span>
+            <input class="switch" type="checkbox" role="switch" data-autostart data-mutation>
+          </label>
+          <label class="row spread switch-row">
+            <span data-i18n="allowLan"></span>
+            <input class="switch" id="allow-lan" type="checkbox" role="switch" data-mutation>
+          </label>
+          <label class="row spread switch-row">
+            <span data-i18n="allowOutbound"></span>
+            <input class="switch" id="allow-outbound" type="checkbox" role="switch" data-mutation>
+          </label>
+          <div class="actions">
+            <button class="primary small" type="submit" data-i18n="saveConfig" data-mutation></button>
+            <button class="small danger" id="rotate-token" type="button" data-i18n="rotateToken" data-mutation></button>
+          </div>
+        </form>
+      </article>
+    </section>
+  </main>
+  <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
+

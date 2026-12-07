@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.FloatNeko" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/launch_bg_dusk</item>
+        <item name="android:windowSplashScreenBackground">@color/launch_bg_dusk</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo_circle</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <style name="Theme.FloatNeko.Splash.Dusk" parent="Theme.FloatNeko">
+        <item name="android:windowBackground">@color/launch_bg_dusk</item>
+        <item name="android:windowSplashScreenBackground">@color/launch_bg_dusk</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo_circle</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <style name="Theme.FloatNeko.Splash.Telegram" parent="Theme.FloatNeko">
+        <item name="android:windowBackground">@color/launch_bg_telegram</item>
+        <item name="android:windowSplashScreenBackground">@color/launch_bg_telegram</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo_circle</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <style name="Theme.FloatNeko.Splash.Day" parent="Theme.FloatNeko">
+        <item name="android:windowBackground">@color/launch_bg_day</item>
+        <item name="android:windowSplashScreenBackground">@color/launch_bg_day</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo_circle_day</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

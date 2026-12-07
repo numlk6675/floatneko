@@ -1,0 +1,13 @@
+{
+  "name": "floatneko",
+  "displayName": "FloatNeko",
+  "version": "0.9.2",
+  "description": "FloatNeko — Self-hosted Tailscale mobile gateway and open persona extension bridge for Antigravity CLI.",
+  "author": {
+    "name": "OverHeaven",
+    "url": "https://github.com/numlk6675"
+  },
+  "homepage": "https://github.com/numlk6675/floatneko",
+  "repository": "https://github.com/numlk6675/floatneko",
+  "logo": "assets/logo.png"
+}

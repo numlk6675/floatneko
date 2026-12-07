@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launch_bg_dusk">#110E1D</color>
+    <color name="launch_bg_telegram">#0E1621</color>
+    <color name="launch_bg_day">#D8E2EE</color>
+    <color name="launch_bg">@color/launch_bg_dusk</color>
+
+    <style name="Theme.FloatNeko" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/launch_bg_dusk</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="Theme.FloatNeko.Splash.Dusk" parent="Theme.FloatNeko">
+        <item name="android:windowBackground">@color/launch_bg_dusk</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="Theme.FloatNeko.Splash.Telegram" parent="Theme.FloatNeko">
+        <item name="android:windowBackground">@color/launch_bg_telegram</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="Theme.FloatNeko.Splash.Day" parent="Theme.FloatNeko">
+        <item name="android:windowBackground">@color/launch_bg_day</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

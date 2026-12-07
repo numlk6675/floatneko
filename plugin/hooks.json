@@ -1,0 +1,11 @@
+{
+  "floatneko-completion-notify": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ./scripts/notify-completion.mjs",
+        "timeout": 5
+      }
+    ]
+  }
+}
