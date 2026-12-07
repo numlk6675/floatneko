@@ -17,6 +17,23 @@
 
 **FloatNeko** 将网关运行在你的电脑本机，通过 **Tailscale** 私网（无法直连时可能使用 Tailscale 端到端加密 DERP 中继）或可选的可信**局域网（LAN）**，把 Android 手机连接到本地 **Antigravity CLI（`agy acp`）**，不经由任何 FloatNeko 云端托管服务器。同时内置电脑端任务完工通知、双向文件互传，以及面向第三方插件开放的人格/头像/表情包热更新扩展接口。
 
+## 界面预览
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="./docs/images/demo-chat.png" alt="FloatNeko 对话与文件卡片" width="250" /></td>
+    <td align="center"><img src="./docs/images/demo-chat-settings.png" alt="FloatNeko 模型与思考级别" width="250" /></td>
+    <td align="center"><img src="./docs/images/demo-workbench.png" alt="FloatNeko 桌面通知与待办" width="250" /></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>对话、代码块与文件卡片</strong></td>
+    <td align="center"><strong>模型与思考级别切换</strong></td>
+    <td align="center"><strong>桌面通知与同步待办</strong></td>
+  </tr>
+</table>
+
+<p align="center"><em>以上界面使用 FloatNeko v0.9.2 发布版 APK 在 Android 15 模拟器与示例数据下截取。</em></p>
+
 ## 架构概览
 
 ```mermaid
@@ -148,6 +165,7 @@ floatneko/
 │   ├── scripts/                     # 网关拉起脚本与 Stop Hook 通知脚本
 │   └── sidecars/launcher/           # Antigravity IDE 侧栏 Web UI
 ├── docs/
+│   ├── images/                      # 界面演示截图（Android 15 模拟器）
 │   └── PERSONA_EXTENSION_API.md     # 第三方人格 / 头像 / 表情包扩展协议文档
 ├── install-plugin.ps1               # Windows 一键插件安装脚本
 ├── README.md                        # 英文项目主页

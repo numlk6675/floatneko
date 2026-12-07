@@ -17,6 +17,23 @@
 
 **FloatNeko** runs its gateway locally on your PC and bridges your Android phone to your local **Antigravity CLI (`agy acp`)** over **Tailscale** (which may fall back to Tailscale's end-to-end encrypted DERP relays when a direct connection is unavailable) or an optional trusted **LAN** — without hosting your chats on any FloatNeko cloud server. It also includes real-time desktop completion alerts, bidirectional file transfer, and an open extension API for custom personas, avatars, and stickers.
 
+## Screenshots
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="./docs/images/demo-chat.png" alt="FloatNeko Chat and File Cards" width="250" /></td>
+    <td align="center"><img src="./docs/images/demo-chat-settings.png" alt="FloatNeko Model and Thinking Level" width="250" /></td>
+    <td align="center"><img src="./docs/images/demo-workbench.png" alt="FloatNeko Desktop Notices and To-Do" width="250" /></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Chat, Code &amp; File Cards</strong></td>
+    <td align="center"><strong>Model &amp; Thinking Level</strong></td>
+    <td align="center"><strong>Notices &amp; Synced To-Do</strong></td>
+  </tr>
+</table>
+
+<p align="center"><em>Captured from the FloatNeko v0.9.2 release APK on an Android 15 emulator using sample data.</em></p>
+
 ## Architecture
 
 ```mermaid
@@ -148,6 +165,7 @@ floatneko/
 │   ├── scripts/                     # Gateway launcher & Stop hook notifier
 │   └── sidecars/launcher/           # Antigravity IDE side-pane web UI
 ├── docs/
+│   ├── images/                      # Release showcase screenshots (Android 15 emulator)
 │   └── PERSONA_EXTENSION_API.md     # External persona / avatar / sticker extension protocol
 ├── install-plugin.ps1               # Windows one-click plugin installer
 ├── README.md                        # English project homepage
