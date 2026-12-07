@@ -17,6 +17,10 @@
 
 **FloatNeko** runs its gateway locally on your PC and bridges your Android phone to your local **Antigravity CLI (`agy acp`)** over **Tailscale** (which may fall back to Tailscale's end-to-end encrypted DERP relays when a direct connection is unavailable) or an optional trusted **LAN** — without hosting your chats on any FloatNeko cloud server. It also includes real-time desktop completion alerts, bidirectional file transfer, and an open extension API for custom personas, avatars, and stickers.
 
+## Demo video
+
+https://github.com/user-attachments/assets/f7692538-4d71-410b-ac59-3f4a27add7fa
+
 ## Screenshots
 
 <table align="center">

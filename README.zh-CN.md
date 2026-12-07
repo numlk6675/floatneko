@@ -17,6 +17,12 @@
 
 **FloatNeko** 将网关运行在你的电脑本机，通过 **Tailscale** 私网（无法直连时可能使用 Tailscale 端到端加密 DERP 中继）或可选的可信**局域网（LAN）**，把 Android 手机连接到本地 **Antigravity CLI（`agy acp`）**，不经由任何 FloatNeko 云端托管服务器。同时内置电脑端任务完工通知、双向文件互传，以及面向第三方插件开放的人格/头像/表情包热更新扩展接口。
 
+## 演示视频
+
+16 秒英文静音演示。
+
+https://github.com/user-attachments/assets/f7692538-4d71-410b-ac59-3f4a27add7fa
+
 ## 界面预览
 
 <table align="center">
